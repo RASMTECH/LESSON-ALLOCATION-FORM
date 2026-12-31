@@ -8,6 +8,7 @@
 <style>
 :root{--navy:#102b52;--blue:#1769aa;--gold:#f4b942;--bg:#f3f6fb;--ink:#172437;--muted:#66758a;--line:#dce4ef;--white:#fff}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink);line-height:1.5}
 header{background:linear-gradient(135deg,#102b52,#1769aa);color:white;padding:30px 16px;text-align:center}
 .brand{font-size:13px;letter-spacing:2px;font-weight:700;color:#d8eaff}
@@ -58,15 +59,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
   </div>
 </section>
 
-<section class="card">
-  <h2>2. Grades and streams *</h2>
-  <p class="note">List every grade and its stream names.</p>
-  <div class="example">Grade 9 – 9A, 9B, 9C
-Grade 10 – 10 Red, 10 Blue
-Grade 11 – 11A, 11B
-Grade 12 – 12 Green, 12 Blue</div>
-  <textarea id="grades" name="grades" required placeholder="Enter all grades and streams..."></textarea>
-</section>
 
 <section class="card">
   <h2>3. Teacher workload *</h2>
@@ -84,8 +76,8 @@ Repeat for ALL subjects.</div>
   <textarea id="workload" name="workload" required placeholder="Enter all subjects, lesson counts and assigned teachers..."></textarea>
 </section>
 
-<section class="card">
-  <h2>4. Subject stroking – Senior School</h2>
+<section class="card" id="strokingSection" hidden>
+  <h2>Subject stroking – Senior School</h2>
   <p class="note">List subjects that must be timetabled simultaneously for learner subject combinations. If not applicable, write N/A.</p>
   <div class="example">Biology / Chemistry / Physics
 Business Studies / Geography / History & Citizenship</div>
@@ -107,13 +99,6 @@ Business Studies / Geography / History & Citizenship</div>
   </div>
 </section>
 
-<section class="card">
-  <h2>6. Special timetable requirements</h2>
-  <div class="grid">
-    <div class="field full"><label for="double">Subjects requiring double lessons</label><textarea id="double" name="double" placeholder="List subjects requiring double lessons..."></textarea></div>
-    <div class="field full"><label for="special">Teacher unavailability and other instructions</label><textarea id="special" name="special" placeholder="E.g. Teacher A unavailable on Monday afternoon. Add any other scheduling rules..."></textarea></div>
-  </div>
-</section>
 
 <section class="card">
   <h2>7. Booking payment</h2>
@@ -133,6 +118,17 @@ Business Studies / Geography / History & Citizenship</div>
 (function(){
   const form=document.getElementById('bookingForm');
   const recipient='254792755676';
+  const category=document.getElementById('category');
+  const strokingSection=document.getElementById('strokingSection');
+  const strokingInput=document.getElementById('stroking');
+  function updateStrokingVisibility(){
+    const isSenior=category.value==='Senior School';
+    strokingSection.hidden=!isSenior;
+    strokingInput.required=isSenior;
+    if(!isSenior) strokingInput.value='';
+  }
+  category.addEventListener('change',updateStrokingVisibility);
+  updateStrokingVisibility();
   form.addEventListener('submit',function(e){
     e.preventDefault();
     if(!form.reportValidity()) return;
@@ -145,16 +141,11 @@ Business Studies / Geography / History & Citizenship</div>
       'Contact person: '+get('contact'),
       'Category: '+get('category'),
       '',
-      '2. GRADES AND STREAMS',
-      get('grades'),
-      '',
-      '3. TEACHER WORKLOAD',
+        '3. TEACHER WORKLOAD',
       get('workload'),
       '',
-      '4. SUBJECT STROKING – SENIOR SCHOOL',
-      get('stroking'),
-      '',
-      '5. DAILY SCHOOL PROGRAMME',
+      ...(get('category')==='Senior School' ? ['4. SUBJECT STROKING – SENIOR SCHOOL',get('stroking'),''] : []),
+      '4. DAILY SCHOOL PROGRAMME',
       'Lesson start: '+get('start'),
       'Lesson duration: '+get('lesson'),
       'Lessons per day: '+get('daily'),
@@ -164,11 +155,7 @@ Business Studies / Geography / History & Citizenship</div>
       'Games: '+get('games'),
       'Closing time: '+get('closing'),
       '',
-      '6. SPECIAL REQUIREMENTS',
-      'Double lessons: '+get('double'),
-      'Other instructions: '+get('special'),
-      '',
-      '7. BOOKING PAYMENT',
+      '5. BOOKING PAYMENT',
       'Deposit: KSh 500',
       'Deposit status: '+(document.getElementById('paid').checked?'Paid':'Not yet paid'),
       '',
